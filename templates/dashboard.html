@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的留言板</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f7f4ef;
+            color: #1f2937;
+        }
+
+        .app {
+            width: min(760px, calc(100% - 24px));
+            margin: 40px auto;
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .top-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top-link {
+            text-decoration: none;
+            background: #c2410c;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 14px;
+        }
+
+        .top-link:hover {
+            background: #9a3412;
+        }
+
+        .form {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        textarea,
+        button {
+            font: inherit;
+        }
+
+        textarea {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            background: #c2410c;
+            color: white;
+            padding: 12px 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #9a3412;
+        }
+
+        .message-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .message-item {
+            background: #faf7f2;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .message-main {
+            flex: 1;
+        }
+
+        .message-time {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .edit-btn {
+            background: #ffedd5;
+            color: #c2410c;
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+
+        .edit-btn:hover {
+            background: #ea580c;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            color: #6b7280;
+            padding: 20px;
+            background: #faf7f2;
+            border-radius: 16px;
+        }
+
+        @media (max-width: 700px) {
+            .top-bar,
+            .message-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <div class="top-bar">
+            <div>
+                <h1>我的留言板</h1>
+                <p>欢迎你，{{ username }}</p>
+            </div>
+            <div class="top-links">
+                <a class="top-link" href="{{ url_for('profile') }}">个人资料</a>
+                <a class="top-link" href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+
+        <div class="form">
+            <textarea id="contentInput" placeholder="写点什么吧..."></textarea>
+            <button id="submitBtn">提交留言</button>
+        </div>
+
+        <ul id="messageList" class="message-list"></ul>
+    </main>
+
+    <script>
+        const contentInput = document.getElementById("contentInput");
+        const submitBtn = document.getElementById("submitBtn");
+        const messageList = document.getElementById("messageList");
+
+        function renderMessages(messages) {
+            messageList.innerHTML = "";
+
+            if (messages.length === 0) {
+                const emptyItem = document.createElement("li");
+                emptyItem.className = "empty";
+                emptyItem.textContent = "你还没有留言，先写第一条吧。";
+                messageList.appendChild(emptyItem);
+                return;
+            }
+
+            messages.forEach(function (message) {
+                const li = document.createElement("li");
+                const main = document.createElement("div");
+                const time = document.createElement("div");
+                const content = document.createElement("div");
+                const actionGroup = document.createElement("div");
+                const editBtn = document.createElement("button");
+                const deleteBtn = document.createElement("button");
+
+                li.className = "message-item";
+                main.className = "message-main";
+                time.className = "message-time";
+                actionGroup.className = "action-group";
+                editBtn.className = "edit-btn";
+                deleteBtn.className = "delete-btn";
+
+                time.textContent = "留言时间：" + message.created_at;
+                content.textContent = message.content;
+                editBtn.textContent = "编辑";
+                deleteBtn.textContent = "删除";
+
+                editBtn.addEventListener("click", async function () {
+                    const newContent = prompt("请输入新的留言内容：", message.content);
+
+                    if (newContent === null) {
+                        return;
+                    }
+
+                    const trimmedContent = newContent.trim();
+
+                    if (trimmedContent === "") {
+                        alert("留言不能为空。");
+                        return;
+                    }
+
+                    const response = await fetch("/api/messages/" + message.id, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            content: trimmedContent
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        alert(data.error || "编辑失败。");
+                        return;
+                    }
+
+                    renderMessages(data.messages);
+                });
+
+                deleteBtn.addEventListener("click", async function () {
+                    const response = await fetch("/api/messages/" + message.id, {
+                        method: "DELETE"
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        alert(data.error || "删除失败。");
+                        return;
+                    }
+
+                    renderMessages(data.messages);
+                });
+
+                main.appendChild(time);
+                main.appendChild(content);
+
+                actionGroup.appendChild(editBtn);
+                actionGroup.appendChild(deleteBtn);
+
+                li.appendChild(main);
+                li.appendChild(actionGroup);
+
+                messageList.appendChild(li);
+            });
+        }
+
+        async function loadMessages() {
+            const response = await fetch("/api/messages");
+
+            if (response.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+
+            const data = await response.json();
+            renderMessages(data.messages);
+        }
+
+        async function submitMessage() {
+            const content = contentInput.value.trim();
+
+            if (content === "") {
+                alert("留言不能为空。");
+                return;
+            }
+
+            const response = await fetch("/api/messages", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    content: content
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "提交失败。");
+                return;
+            }
+
+            renderMessages(data.messages);
+            contentInput.value = "";
+        }
+
+        submitBtn.addEventListener("click", submitMessage);
+        loadMessages();
+    </script>
+</body>
+</html>

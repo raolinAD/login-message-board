@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f7f4ef;
+            color: #1f2937;
+        }
+
+        .app {
+            width: min(420px, calc(100% - 24px));
+            margin: 60px auto;
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        input,
+        button {
+            font: inherit;
+        }
+
+        input {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            background: #c2410c;
+            color: white;
+            padding: 12px 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #9a3412;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-bottom: 10px;
+        }
+
+        a {
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <h1>注册</h1>
+        <p>先创建一个新账号。</p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            <input name="username" type="text" placeholder="请输入用户名">
+            <input name="password" type="password" placeholder="请输入密码">
+            <button type="submit">注册</button>
+        </form>
+
+        <p>已经有账号了？<a href="{{ url_for('login') }}">去登录</a></p>
+    </main>
+</body>
+</html>

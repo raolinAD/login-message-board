@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f7f4ef;
+            color: #1f2937;
+        }
+
+        .app {
+            width: min(760px, calc(100% - 24px));
+            margin: 40px auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        h1,
+        h2 {
+            margin-top: 0;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        input,
+        button {
+            font: inherit;
+        }
+
+        input {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+        }
+
+        button,
+        .back-link {
+            border: none;
+            border-radius: 14px;
+            background: #c2410c;
+            color: white;
+            padding: 12px 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button:hover,
+        .back-link:hover {
+            background: #9a3412;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <section class="panel">
+            <h1>个人资料</h1>
+            <p>当前用户名：<strong>{{ username }}</strong></p>
+            <a class="back-link" href="{{ url_for('dashboard') }}">返回留言板</a>
+        </section>
+
+        <section class="panel">
+            <h2>修改用户名</h2>
+
+            {% if username_error %}
+                <div class="error">{{ username_error }}</div>
+            {% endif %}
+
+            {% if success %}
+                <div class="success">{{ success }}</div>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="action" value="username">
+                <input name="new_username" type="text" placeholder="请输入新用户名">
+                <button type="submit">修改用户名</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>修改密码</h2>
+
+            {% if password_error %}
+                <div class="error">{{ password_error }}</div>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="action" value="password">
+                <input name="old_password" type="password" placeholder="请输入旧密码">
+                <input name="new_password" type="password" placeholder="请输入新密码">
+                <button type="submit">修改密码</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
